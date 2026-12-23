@@ -61,6 +61,9 @@ Chi ha attivato «riduci movimento» sul proprio dispositivo vede la neve già p
 
 ## Pubblicazione
 
+Quando cambiate `css/style.css` o `js/main.js`, aumentate il numero `?v=` nei due link in cima a `index.html` (per esempio da `?v=1.2` a `?v=1.3`): così i browser, iPhone compresi, scaricano subito i file nuovi invece di usare quelli vecchi salvati in memoria.
+
+
 Il sito è pensato per GitHub Pages:
 
 1. In **Settings → Pages** scegli **Deploy from a branch**.

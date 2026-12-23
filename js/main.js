@@ -147,9 +147,13 @@ function avviaNeve() {
   }
 
   function sistema() {
-    L = document.documentElement.clientWidth;
-    A = innerHeight;
+    // Su telefono la barra del browser compare e scompare scorrendo: l'altezza
+    // della tela resta la più grande vista, così la neve non si ridisegna a scatti
+    const nuovaL = document.documentElement.clientWidth;
+    A = nuovaL === L ? Math.max(A, innerHeight) : innerHeight;
+    L = nuovaL;
     dietro.width = L * scala; dietro.height = A * scala;
+    dietro.style.height = A + 'px';
     cd.setTransform(scala, 0, 0, scala, 0, 0);
 
     zone = [...document.querySelectorAll('.hero, .serv article, main > section, footer')].map(el => {
@@ -381,7 +385,11 @@ function avviaNeve() {
   let attesa = 0;
   const risistema = () => { clearTimeout(attesa); attesa = setTimeout(sistema, 80); };
   new ResizeObserver(risistema).observe(document.body);
-  addEventListener('resize', risistema);
+  addEventListener('resize', () => {
+    // Cambia solo l'altezza (barra del browser): non serve rifare nulla
+    if (document.documentElement.clientWidth === L && innerHeight <= A) return;
+    risistema();
+  });
   addEventListener('load', risistema);
   document.fonts?.ready.then(risistema);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', risistema);
