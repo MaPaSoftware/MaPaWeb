@@ -12,7 +12,7 @@ Sito web di MaPa Software, il reparto informatico esterno per le piccole e medie
 ├── css/
 │   └── style.css    colori, caratteri e layout
 ├── js/
-│   └── main.js      effetto neve
+│   └── main.js      menu su telefono, voce attiva del menu ed effetto neve
 └── logo.svg         logo
 ```
 
@@ -48,13 +48,14 @@ Quelli principali sono all'inizio di `css/style.css`, dentro `:root`. Ogni color
 
 ## Effetto neve
 
-La neve cade dietro ai testi, si posa su logo, pulsanti e schede, e si toglie passandoci sopra il mouse o toccandola. Si regola all'inizio di `js/main.js`:
+La neve cade dietro ai testi, con fiocchi vicini e lontani mossi da un vento a raffiche, si posa su logo, pulsanti e schede; passando il mouse si smuovono i fiocchi che cadono. Si regola all'inizio di `js/main.js`:
 
 | Impostazione | Che cosa fa |
 | --- | --- |
 | `NEVE` | `'auto'` segue il periodo, `'sempre'` la tiene accesa, `'mai'` la spegne |
 | `PERIODO_NEVE` | date di inizio e fine, nel formato `mese-giorno` |
 | `APPOGGI` | elementi su cui si posa e altezza massima in pixel |
+| `DENSITA` | quantità di fiocchi: `1` normale, `0.5` metà, `2` il doppio |
 
 Chi ha attivato «riduci movimento» sul proprio dispositivo vede la neve già posata, senza fiocchi che cadono.
 
