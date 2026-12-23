@@ -46,11 +46,8 @@ const PERIODO_NEVE = { dal: '12-01', al: '01-31' };    // mese-giorno
 const APPOGGI = [
   { cerca: '.marchio', alta: 16, esagono: true },
   { cerca: 'main .btn', alta: 10 },
-  { cerca: '.probs > div', alta: 13 },
   { cerca: '.app', alta: 20 },
-  { cerca: '.campo', alta: 14 },
-  { cerca: '.faq > div', alta: 11 },
-  { cerca: '.con .duo > div', alta: 14 },
+  { cerca: '.icona-app', alta: 14, angolo: 0.225 },
   { cerca: 'footer', alta: 20 }
 ];
 
@@ -130,8 +127,13 @@ function avviaNeve() {
     for (const el of document.querySelectorAll(tipo.cerca))
       mucchi.push({ el, tipo, tela: nuovaTela('neve-posata'), h: [], w: 0 });
 
-  // Linea su cui la neve si appoggia: piatta, oppure i due spioventi del logo
+  // Linea su cui la neve si appoggia: piatta, gli angoli arrotondati di un'icona,
+  // oppure i due spioventi del logo
   function linea(m, i) {
+    if (m.tipo.angolo) {
+      const R = m.w * m.tipo.angolo, d = Math.min(i * PASSO, m.w - i * PASSO);
+      return d >= R ? 0 : R - Math.sqrt(Math.max(0, R * R - (R - d) ** 2));
+    }
     if (!m.tipo.esagono) return 0;
     const u = Math.abs((i * PASSO) / m.w - 0.5);
     return m.alt * Math.max(0.006, (u - 0.02) * 0.515);
@@ -139,7 +141,7 @@ function avviaNeve() {
 
   // Altezza massima: scende arrotondata verso i bordi, con qualche onda
   function tetto(m, i) {
-    const x = i * PASSO, inizio = m.tipo.esagono ? m.w * 0.03 : 0;
+    const x = i * PASSO, inizio = m.tipo.esagono ? m.w * 0.03 : m.tipo.angolo ? m.w * m.tipo.angolo * 0.3 : 0;
     const bordo = Math.min(x - inizio, m.w - inizio - x);
     if (bordo <= 0 || !m.w) return 0;
     const onde = 0.8 + 0.13 * Math.sin(x / 31 + m.seme) + 0.07 * Math.sin(x / 9.7 + m.seme * 3);
@@ -173,7 +175,7 @@ function avviaNeve() {
           : tetto(m, i) * (calma ? 0.92 : 0.45 + 0.1 * Math.random()));
       }
       m.su = m.tipo.alta + 8;
-      const alto = m.su + 6 + (m.tipo.esagono ? m.alt * 0.26 : 0);
+      const alto = m.su + 6 + (m.tipo.esagono ? m.alt * 0.26 : m.tipo.angolo ? m.w * m.tipo.angolo : 0);
       m.alto = alto;
       m.tela.width = Math.max(1, m.w * scala); m.tela.height = alto * scala;
       m.tela.style.cssText = `left:${m.x}px;top:${m.y - m.su}px;width:${m.w}px;height:${alto}px`;

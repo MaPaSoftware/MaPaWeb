@@ -13,6 +13,8 @@ Sito web di MaPa Software, il reparto informatico esterno per le piccole e medie
 │   └── style.css    colori, caratteri e layout
 ├── js/
 │   └── main.js      menu su telefono, voce attiva del menu ed effetto neve
+├── img/
+│   └── findfields.png  icona dell'app FindFields
 └── logo.svg         logo
 ```
 
@@ -40,7 +42,7 @@ Sono in `index.html`, nella sezione `id="contatti"`. Ogni numero e ogni email co
 
 ### Aggiungere un'app
 
-Nella sezione `id="app"` di `index.html`, copia il blocco da `<article class="app">` a `</article>` e cambia testi e link. Con due schede, sugli schermi larghi si affiancano da sole.
+Nella sezione `id="app"` di `index.html`, copia il blocco da `<article class="app">` a `</article>` e cambia testi e link. Metti l'icona dell'app (quadrata, almeno 512×512) nella cartella `img/` e cambia i due `src` che puntano a `img/findfields.png`. Con due schede, sugli schermi larghi si affiancano da sole.
 
 ### Colori
 
