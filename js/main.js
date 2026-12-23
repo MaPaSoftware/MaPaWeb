@@ -36,7 +36,8 @@ document.documentElement.classList.add('js');
 
 /* ================= Neve =================
    Cade dietro ai testi, con fiocchi vicini e lontani, mossa da un vento che cambia.
-   Si posa su logo, pulsanti e schede; il mouse (o il dito) smuove l'aria. */
+   Si posa su logo, pulsanti e schede; il mouse (o il dito) smuove l'aria
+   e, passandoci sopra, toglie la neve posata. */
 
 // 'auto' = si accende da sola nel periodo indicato, 'sempre' = sempre accesa, 'mai' = spenta
 const NEVE = 'auto';
@@ -52,6 +53,7 @@ const APPOGGI = [
 ];
 
 const DENSITA = 1;    // 1 = normale, 0.5 = metà fiocchi, 2 = il doppio
+const RAGGIO = 24;    // quanto è larga la "spazzata" del mouse
 const PASSO = 3;      // larghezza di una colonnina di neve posata
 
 function nelPeriodo({ dal, al }, oggi = new Date()) {
@@ -105,8 +107,9 @@ function avviaNeve() {
   document.documentElement.classList.add('nevica');
 
   const sagome = { scura: sagoma(false, false), scuraMorbida: sagoma(false, true), chiara: sagoma(true, false), chiaraMorbida: sagoma(true, true) };
-  const dietro = nuovaTela('neve-dietro'), cd = dietro.getContext('2d');
-  let L = 0, A = 0, fiocchi = [], zone = [];
+  const dietro = nuovaTela('neve-dietro'), davanti = nuovaTela('neve-davanti');
+  const cd = dietro.getContext('2d'), cf = davanti.getContext('2d');
+  let L = 0, A = 0, fiocchi = [], sbuffi = [], zone = [], sporca = false;
   let id = 0, prima = 0, tempo = Math.random() * 100;
   let scrollPrima = scrollY;
   const mouse = { x: -999, y: -999, vx: 0, vy: 0 };
@@ -154,9 +157,9 @@ function avviaNeve() {
     const nuovaL = document.documentElement.clientWidth;
     A = nuovaL === L ? Math.max(A, innerHeight) : innerHeight;
     L = nuovaL;
-    dietro.width = L * scala; dietro.height = A * scala;
-    dietro.style.height = A + 'px';
+    for (const t of [dietro, davanti]) { t.width = L * scala; t.height = A * scala; t.style.height = A + 'px'; }
     cd.setTransform(scala, 0, 0, scala, 0, 0);
+    cf.setTransform(scala, 0, 0, scala, 0, 0);
 
     zone = [...document.querySelectorAll('.hero, .serv article, main > section, footer')].map(el => {
       const r = el.getBoundingClientRect();
@@ -251,6 +254,33 @@ function avviaNeve() {
     daRidisegnare.add(m);
   }
 
+  // Il mouse (o il dito) che passa sulla neve posata la fa volare via
+  function spazza(x, y, vx, vy) {
+    const xd = x + scrollX, yd = y + scrollY;
+    for (const m of mucchi) {
+      if (!m.w || xd < m.x - RAGGIO || xd > m.x + m.w + RAGGIO) continue;
+      const centro = Math.round((xd - m.x) / PASSO), largo = Math.ceil(RAGGIO / PASSO);
+      let tolta = false;
+      for (let i = Math.max(0, centro - largo); i <= Math.min(m.h.length - 1, centro + largo); i++) {
+        const cima = m.y + linea(m, i);
+        if (m.h[i] < 0.5 || yd < cima - m.h[i] - 16 || yd > cima + 20) continue;
+        // Più si è vicini al centro della spazzata, più neve vola via
+        const quanto = 1 - Math.abs(i - centro) / (largo + 1);
+        if (!calma && sbuffi.length < 320 && Math.random() < 0.45 + quanto * 0.4)
+          sbuffi.push({
+            x: m.x + i * PASSO - scrollX, y: cima - m.h[i] * Math.random() - scrollY,
+            vx: vx * (3 + Math.random() * 4) + (Math.random() - 0.5) * 70,
+            vy: vy * 2.5 - 30 - Math.random() * 110,
+            r: 0.8 + Math.random() * 2, vita: 0.8 + Math.random() * 0.6, chiara: m.chiara
+          });
+        m.h[i] *= quanto > 0.6 ? 0 : 0.35;
+        tolta = true;
+      }
+      if (tolta) disegnaMucchio(m);
+    }
+    if (sbuffi.length && !id) avvia();
+  }
+
   /* ---------- Neve che cade ----------
      z è la distanza: 0 lontanissimo, 1 vicino. I fiocchi lontani sono piccoli,
      lenti e tenui; i vicini grandi, rapidi e più netti; pochissimi sono fuori fuoco. */
@@ -293,6 +323,16 @@ function avviaNeve() {
       disegnaFiocco(cd, f, chiara, Math.min(1, a));
     }
     cd.globalAlpha = 1;
+    if (sbuffi.length || sporca) {
+      cf.clearRect(0, 0, L, A);
+      for (const s of sbuffi) {
+        cf.globalAlpha = Math.max(0, Math.min(1, s.vita));
+        const d = s.r * 2.6;
+        cf.drawImage(s.chiara ? sagome.chiara : sagome.scura, s.x - d / 2, s.y - d / 2, d, d);
+      }
+      cf.globalAlpha = 1;
+      sporca = sbuffi.length > 0;
+    }
   }
 
   function passo(ora) {
@@ -343,8 +383,14 @@ function avviaNeve() {
       daRidisegnare.clear();
     }
 
+    // Gli sbuffi di neve tolta: salgono, il vento li porta, poi ricadono e svaniscono
+    for (const s of sbuffi) {
+      s.vy += 300 * dt; s.vx += (vento(tempo, s.y) - s.vx) * dt * 1.5;
+      s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 0.985; s.vita -= dt * 1.15; s.r *= 1 - dt * 0.3;
+    }
+    sbuffi = sbuffi.filter(s => s.vita > 0);
     disegna();
-    id = document.hidden ? 0 : requestAnimationFrame(passo);
+    id = !document.hidden && (!calma || sbuffi.length) ? requestAnimationFrame(passo) : 0;
   }
 
   function avvia() {
@@ -359,6 +405,8 @@ function avviaNeve() {
   function muovi(e) {
     const x = e.clientX, y = e.clientY, p = ultimo || { x, y };
     const vx = x - p.x, vy = y - p.y;
+    const tratti = Math.min(30, Math.max(1, Math.ceil(Math.hypot(vx, vy) / 12)));
+    for (let k = 1; k <= tratti; k++) spazza(p.x + vx * k / tratti, p.y + vy * k / tratti, vx, vy);
     ultimo = { x, y };
     mouse.x = x; mouse.y = y;
     mouse.vx = mouse.vx * 0.6 + vx * 4; mouse.vy = mouse.vy * 0.6 + vy * 4;

@@ -50,7 +50,7 @@ Quelli principali sono all'inizio di `css/style.css`, dentro `:root`. Ogni color
 
 ## Effetto neve
 
-La neve cade dietro ai testi, con fiocchi vicini e lontani mossi da un vento a raffiche, si posa su logo, pulsanti e schede; passando il mouse si smuovono i fiocchi che cadono. Si regola all'inizio di `js/main.js`:
+La neve cade dietro ai testi, con fiocchi vicini e lontani mossi da un vento a raffiche, si posa su logo, pulsanti e schede; passando il mouse (o toccandola) la neve posata si toglie e i fiocchi che cadono si smuovono. Si regola all'inizio di `js/main.js`:
 
 | Impostazione | Che cosa fa |
 | --- | --- |
