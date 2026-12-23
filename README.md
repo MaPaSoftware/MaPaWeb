@@ -32,7 +32,7 @@ e poi vai su <http://localhost:8000>.
 
 ### Contatti
 
-Sono in `index.html`, nella sezione `id="contatti"`. Ogni numero e ogni email compaiono più volte: nel testo visibile e nei link.
+Sono in `index.html`, nella sezione `id="contatti"`. È un contatto unico, senza nomi: l'email `info@mapasoftware.it` (anche nel piede) e due numeri, ognuno con il suo pulsante WhatsApp. Ogni numero e ogni email compaiono più volte: nel testo visibile e nei link.
 
 | Link | Formato |
 | --- | --- |

@@ -136,18 +136,28 @@ ol p{margin-top:10px;color:var(--soft)}
 @media(max-width:640px){.duo{grid-template-columns:minmax(0,1fr)}}
 .con{background-color:var(--brand);background-image:radial-gradient(80% 80% at 100% 0%,#8a5fd6 0%,transparent 60%);color:#fff}
 .con .intro{margin-top:20px;font-size:clamp(18px,1.6vw,20px);line-height:1.55;color:#f3eefc;max-width:58ch}
-.con .duo>div{border-top:3px solid #fff;padding-top:24px}
-.con .btns{margin:20px 0 18px}
 .con .btn{background:#fff;border-color:#fff;color:var(--night)}
 .con .btn:hover{background:#ece6f6;border-color:#ece6f6;box-shadow:0 10px 24px -12px rgba(30,10,60,.6)}
 .con .btn.o{background:none;color:#fff;border-color:rgba(255,255,255,.7)}.con .btn.o:hover{background:var(--brand-deep);border-color:#fff}
 .btn svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.con .t{display:block;width:fit-content;max-width:100%;font-size:18px;padding:8px 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.canali{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(36px,6vw,96px);margin-top:clamp(40px,5vw,56px)}
+.canale{border-top:3px solid #fff;padding-top:22px}
+.canale h3{font:600 16px/1.4 Inter,system-ui,sans-serif;letter-spacing:0;color:#e9e1fa}
+.grande{display:block;width:fit-content;max-width:100%;margin-top:12px;font:600 clamp(26px,2.7vw,36px)/1.15 'Space Grotesk',Inter,sans-serif;letter-spacing:-.015em;text-decoration:none;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.grande:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em}
+.canale .btns{margin-top:24px}
+.numeri{list-style:none;margin:0;padding:0}
+.numeri li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding:14px 0 18px}
+.numeri li+li{border-top:1px solid rgba(255,255,255,.3);padding-top:18px}
+.numeri .grande{margin-top:0}
+@media(max-width:760px){.canali{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.numeri li .btn{flex:1 1 100%}.canale .btns .btn{width:100%}}
 footer{background:var(--night);color:var(--mist);padding-block:36px;font-size:16px}
 footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
 footer .logo{color:#fff;margin-right:0}
-footer small{margin-left:auto;font-size:15px;color:#9d93b3}
-@media(max-width:640px){footer small{margin-left:0;width:100%}}
+footer .mail-piede{margin-left:auto;color:#fff;text-decoration:none}footer .mail-piede:hover{text-decoration:underline}
+footer small{font-size:15px;color:#9d93b3}
+@media(max-width:640px){footer .mail-piede{margin-left:0}footer small{width:100%}}
 
 /* Domande frequenti */
 .faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px clamp(28px,5vw,72px);margin-top:44px}

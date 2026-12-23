@@ -43,12 +43,13 @@ document.documentElement.classList.add('js');
 const NEVE = 'auto';
 const PERIODO_NEVE = { dal: '12-01', al: '01-31' };    // mese-giorno
 
-// Su che cosa si posa la neve, e quanto può diventare alta (in pixel)
+// Su che cosa si posa la neve, e quanto può diventare alta (in pixel).
+// curva: la neve segue gli angoli arrotondati dell'elemento, letti dal suo CSS
 const APPOGGI = [
   { cerca: '.marchio', alta: 16, esagono: true },
-  { cerca: 'main .btn', alta: 10 },
-  { cerca: '.app', alta: 20 },
-  { cerca: '.icona-app', alta: 14, angolo: 0.225 },
+  { cerca: 'main .btn', alta: 10, curva: true },
+  { cerca: '.app', alta: 20, curva: true },
+  { cerca: '.icona-app', alta: 14, curva: true },
   { cerca: 'footer', alta: 20 }
 ];
 
@@ -133,8 +134,8 @@ function avviaNeve() {
   // Linea su cui la neve si appoggia: piatta, gli angoli arrotondati di un'icona,
   // oppure i due spioventi del logo
   function linea(m, i) {
-    if (m.tipo.angolo) {
-      const R = m.w * m.tipo.angolo, d = Math.min(i * PASSO, m.w - i * PASSO);
+    if (m.raggio) {
+      const R = m.raggio, d = Math.min(i * PASSO, m.w - i * PASSO);
       return d >= R ? 0 : R - Math.sqrt(Math.max(0, R * R - (R - d) ** 2));
     }
     if (!m.tipo.esagono) return 0;
@@ -144,11 +145,18 @@ function avviaNeve() {
 
   // Altezza massima: scende arrotondata verso i bordi, con qualche onda
   function tetto(m, i) {
-    const x = i * PASSO, inizio = m.tipo.esagono ? m.w * 0.03 : m.tipo.angolo ? m.w * m.tipo.angolo * 0.3 : 0;
+    const x = i * PASSO, inizio = m.tipo.esagono ? m.w * 0.03 : 0;
     const bordo = Math.min(x - inizio, m.w - inizio - x);
     if (bordo <= 0 || !m.w) return 0;
+    // Sugli angoli arrotondati la neve si assottiglia dove il bordo scende ripido, e lì scivola via
+    let presa = 1;
+    if (m.raggio) {
+      const pendenza = Math.abs(linea(m, i + 1) - linea(m, i - 1)) / (2 * PASSO);
+      presa = Math.max(0, 1 - pendenza * 0.85);
+      if (presa < 0.25) return 0;
+    }
     const onde = 0.8 + 0.13 * Math.sin(x / 31 + m.seme) + 0.07 * Math.sin(x / 9.7 + m.seme * 3);
-    return m.tipo.alta * Math.min(1, Math.sqrt(bordo / 20)) * onde;
+    return m.tipo.alta * Math.min(1, Math.sqrt(bordo / (m.raggio ? 6 : 20))) * onde * presa;
   }
 
   function sistema() {
@@ -170,15 +178,20 @@ function avviaNeve() {
       const r = m.el.getBoundingClientRect(), n = Math.floor(r.width / PASSO) + 1;
       m.seme ??= Math.random() * 6;
       m.x = r.left + scrollX; m.y = r.top + scrollY; m.w = r.width; m.alt = r.height;
+      if (m.tipo.curva) {
+        const forma = m.el.querySelector('img') || m.el, v = getComputedStyle(forma).borderTopLeftRadius;
+        m.raggio = Math.min(m.w / 2, m.alt, v.endsWith('%') ? parseFloat(v) / 100 * m.w : parseFloat(v) || 0);
+      }
       m.chiara = sfondoChiaro(m.el.parentElement);
-      if (m.h.length !== n) {
+      if (m.h.length !== n || m.raggioPrima !== m.raggio) {
+        m.raggioPrima = m.raggio;
         const vecchia = m.h;
         m.h = Array.from({ length: n }, (_, i) => vecchia.length
-          ? vecchia[Math.floor(i * vecchia.length / n)]
+          ? Math.min(tetto(m, i), vecchia[Math.floor(i * vecchia.length / n)])
           : tetto(m, i) * (calma ? 0.92 : 0.45 + 0.1 * Math.random()));
       }
       m.su = m.tipo.alta + 8;
-      const alto = m.su + 6 + (m.tipo.esagono ? m.alt * 0.26 : m.tipo.angolo ? m.w * m.tipo.angolo : 0);
+      const alto = m.su + 6 + (m.tipo.esagono ? m.alt * 0.26 : m.raggio ? m.raggio : 0);
       m.alto = alto;
       m.tela.width = Math.max(1, m.w * scala); m.tela.height = alto * scala;
       m.tela.style.cssText = `left:${m.x}px;top:${m.y - m.su}px;width:${m.w}px;height:${alto}px`;
@@ -195,16 +208,18 @@ function avviaNeve() {
     const c = m.tela.getContext('2d');
     c.setTransform(scala, 0, 0, scala, 0, 0);
     c.clearRect(0, 0, m.w, m.alto);
-    const base = k => m.su + linea(m, k) + 1;
+    const base = k => m.su + linea(m, k) + 1.5;
 
     // Bianco in cima, un'ombra fredda verso la base: dà volume al mucchio
     const g = c.createLinearGradient(0, m.su - m.tipo.alta, 0, m.su + 2);
     if (m.chiara) { g.addColorStop(0, '#ffffff'); g.addColorStop(0.7, '#f8f7fc'); g.addColorStop(1, '#e2deee'); }
     else { g.addColorStop(0, '#ffffff'); g.addColorStop(0.75, '#f7f8fc'); g.addColorStop(1, '#dde1ee'); }
     c.fillStyle = g;
-    c.shadowColor = m.chiara ? 'rgba(52,36,92,.3)' : 'rgba(0,0,0,.28)';
-    c.shadowBlur = m.chiara ? 4 : 3;
-    c.shadowOffsetY = 1;
+    // Sul chiaro un'ombra leggera la stacca dallo sfondo; sullo scuro non serve
+    // e farebbe sembrare la neve sospesa sopra il pulsante
+    c.shadowColor = m.chiara ? 'rgba(52,36,92,.28)' : 'transparent';
+    c.shadowBlur = 3;
+    c.shadowOffsetY = 0;
 
     // Ogni tratto continuo di neve è una forma a sé, con il profilo arrotondato
     for (let i = 0; i < m.h.length; i++) {
