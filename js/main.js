@@ -179,7 +179,7 @@ function avviaNeve() {
       m.seme ??= Math.random() * 6;
       m.x = r.left + scrollX; m.y = r.top + scrollY; m.w = r.width; m.alt = r.height;
       if (m.tipo.curva) {
-        const forma = m.el.querySelector('img') || m.el, v = getComputedStyle(forma).borderTopLeftRadius;
+        const forma = m.el.querySelector(':scope > img') || m.el, v = getComputedStyle(forma).borderTopLeftRadius;
         m.raggio = Math.min(m.w / 2, m.alt, v.endsWith('%') ? parseFloat(v) / 100 * m.w : parseFloat(v) || 0);
       }
       m.chiara = sfondoChiaro(m.el.parentElement);
