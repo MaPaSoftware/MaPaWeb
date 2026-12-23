@@ -1,74 +1,41 @@
-# MaPa Software
+<p align="center">
+  <img src="logo.svg" alt="Logo MaPa Software" width="96">
+</p>
 
-Sito web di MaPa Software, il reparto informatico esterno per le piccole e medie imprese: cloud, gestionali e applicazioni interne.
+<h1 align="center">MaPa Software</h1>
 
-È un sito statico in HTML, CSS e JavaScript, senza dipendenze da installare né passaggi di build.
+<p align="center">Il reparto informatico della vostra azienda.<br>
+<a href="https://mapasoftware.github.io/MaPaWeb/">mapasoftware.github.io/MaPaWeb</a></p>
 
-## Struttura
+---
 
-```
-.
-├── index.html       testi, sezioni e contatti
-├── css/
-│   └── style.css    colori, caratteri e layout
-├── js/
-│   └── main.js      menu su telefono, voce attiva del menu ed effetto neve
-├── img/
-│   └── findfields.png  icona dell'app FindFields
-└── logo.svg         logo
-```
+Computer, programmi e dati: ce ne occupiamo noi, per le piccole e medie imprese. E ve lo spieghiamo in parole semplici.
 
-## Vederlo in locale
+## Che cosa facciamo
 
-Apri `index.html` nel browser. In alternativa, con Python installato:
+**Il cloud: i vostri dati in un posto sicuro.** Scegliamo il servizio adatto, spostiamo i dati, facciamo le copie di sicurezza e teniamo d’occhio funzionamento e costi. Lavoriamo con AWS e Azure.
 
-```bash
-python3 -m http.server 8000
-```
+**Il gestionale: il quaderno di tutta l’azienda.** Un programma unico per clienti, ordini, magazzino e fatture, costruito sul vostro modo di lavorare. Vi insegniamo a usarlo e lo modifichiamo quando cambia il lavoro. Creiamo anche applicazioni più piccole per uso interno.
 
-e poi vai su <http://localhost:8000>.
+## Come si comincia
 
-## Modifiche frequenti
+1. **Ci conosciamo.** Ci raccontate come lavorate e che cosa vi fa perdere tempo.
+2. **Guardiamo che cosa c’è.** Controlliamo computer, programmi e dati che già usate.
+3. **Vi facciamo una proposta.** In parole semplici: che cosa faremo, in quanto tempo, a che costo.
+4. **Restiamo con voi.** Un passo alla volta, poi assistenza e aggiornamenti.
 
-### Contatti
+## Le nostre app
 
-Sono in `index.html`, nella sezione `id="contatti"`. È un contatto unico, senza nomi: l'email `info@mapasoftware.it` (anche nel piede) e due numeri, ognuno con il suo pulsante WhatsApp. Ogni numero e ogni email compaiono più volte: nel testo visibile e nei link.
+<img src="img/findfields.png" alt="" width="56" align="left">
 
-| Link | Formato |
-| --- | --- |
-| WhatsApp | `https://wa.me/39XXXXXXXXXX` (senza `+` e senza spazi) |
-| Telefono | `tel:+39XXXXXXXXXX` |
-| Email | `mailto:nome@dominio.it` |
+**[FindFields](https://findfields.it)**: il campo per la partita, senza telefonate. Chi vuole giocare a calcetto, padel o tennis vede gli orari liberi e chiede il campo dal telefono; il centro sportivo gestisce tutto da un solo calendario.
+[App Store](https://apps.apple.com/it/app/findfields/id6781342668) · [Google Play](https://play.google.com/store/apps/details?id=com.mapa.findfields)
 
-### Aggiungere un'app
+<br clear="left">
 
-Nella sezione `id="app"` di `index.html`, copia il blocco da `<article class="app">` a `</article>` e cambia testi e link. Metti l'icona dell'app (quadrata, almeno 512×512) nella cartella `img/` e cambia i due `src` che puntano a `img/findfields.png`. Con due schede, sugli schermi larghi si affiancano da sole.
+## Contatti
 
-### Colori
+Prenotate una chiacchierata gratuita: mezz’ora, senza impegno.
 
-Quelli principali sono all'inizio di `css/style.css`, dentro `:root`. Ogni colore ha due valori, tema chiaro e tema scuro: `light-dark(chiaro, scuro)`. Il viola del logo è `#774bc4`.
-
-## Effetto neve
-
-La neve cade dietro ai testi, con fiocchi vicini e lontani mossi da un vento a raffiche, si posa su logo, pulsanti e schede; passando il mouse (o toccandola) la neve posata si toglie e i fiocchi che cadono si smuovono. Si regola all'inizio di `js/main.js`:
-
-| Impostazione | Che cosa fa |
-| --- | --- |
-| `NEVE` | `'auto'` segue il periodo, `'sempre'` la tiene accesa, `'mai'` la spegne |
-| `PERIODO_NEVE` | date di inizio e fine, nel formato `mese-giorno` |
-| `APPOGGI` | elementi su cui si posa e altezza massima in pixel |
-| `DENSITA` | quantità di fiocchi: `1` normale, `0.5` metà, `2` il doppio |
-
-Chi ha attivato «riduci movimento» sul proprio dispositivo vede la neve già posata, senza fiocchi che cadono.
-
-## Pubblicazione
-
-Quando cambiate `css/style.css` o `js/main.js`, aumentate il numero `?v=` nei due link in cima a `index.html` (per esempio da `?v=1.2` a `?v=1.3`): così i browser, iPhone compresi, scaricano subito i file nuovi invece di usare quelli vecchi salvati in memoria.
-
-
-Il sito è pensato per GitHub Pages:
-
-1. In **Settings → Pages** scegli **Deploy from a branch**.
-2. Seleziona il branch `main` e la cartella `/ (root)`, poi salva.
-
-Da quel momento ogni push su `main` aggiorna il sito nel giro di qualche minuto. Il dominio personalizzato si imposta nella stessa pagina, alla voce **Custom domain**.
+- Email: [info@mapasoftware.it](mailto:info@mapasoftware.it)
+- Telefono e WhatsApp: [+39 327 354 6835](https://wa.me/393273546835) · [+39 333 413 4622](https://wa.me/393334134622)
